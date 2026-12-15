@@ -1,5 +1,5 @@
 # Upstream Tailscale release this module is built from.
 # Rewritten by CI (tools/write-lock.sh); edit by hand only to pin a version.
-TS_VERSION=1.106.5
-TS_COMMIT=9427c4b5d01e9f0374794cfa58dd3afd987f617a
-MODULE_REV=3
+TS_VERSION=1.106.6
+TS_COMMIT=bd219a1824803eebe7d61aa7454d94c684f2d22d
+MODULE_REV=1

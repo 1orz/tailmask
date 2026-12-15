@@ -1,12 +1,13 @@
-## v1.106.5-r3
+## v1.106.6-r1
 
-Module update on Tailscale v1.106.5.
+Built from Tailscale v1.106.6.
 
 Upstream notes: https://tailscale.com/changelog#client
 
 ### Changes
-- Add the KernelSU Modules listing metadata (dbc2c4b)
-- Rename the project to Tailmask (e84c245)
+- Write the README in English and Chinese (f611595)
+- Release only from 1orz/tailmask, not from mirrors (dc92e7c)
+- Publish module.json for the APatch module repository (8ba9268)
 
 ### Patches on top of upstream
 - 0000-paths-android-module-socket.patch
