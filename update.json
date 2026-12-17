@@ -1,6 +1,6 @@
 {
-  "version": "v1.106.6-r1",
-  "versionCode": 11060601,
-  "zipUrl": "https://github.com/1orz/tailmask/releases/download/v1.106.6-r1/tailmask-v1.106.6-r1-arm64.zip",
+  "version": "v1.106.7-r1",
+  "versionCode": 11060701,
+  "zipUrl": "https://github.com/1orz/tailmask/releases/download/v1.106.7-r1/tailmask-v1.106.7-r1-arm64.zip",
   "changelog": "https://raw.githubusercontent.com/1orz/tailmask/main/changelog.md"
 }
