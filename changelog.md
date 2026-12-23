@@ -1,6 +1,6 @@
-## v1.106.7-r1
+## v1.106.8-r1
 
-Built from Tailscale v1.106.7.
+Built from Tailscale v1.106.8.
 
 Upstream notes: https://tailscale.com/changelog#client
 

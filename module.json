@@ -1,8 +1,8 @@
 {
   "moduleid": "tailmask",
   "modulename": "Tailmask",
-  "version": "v1.106.7-r1",
-  "VersionCode": 11060701,
+  "version": "v1.106.8-r1",
+  "VersionCode": 11060801,
   "metamodule": false,
   "summary": {
     "en": "Runs the official Tailscale on rooted Android through a kernel TUN: every app reaches the tailnet directly, alongside VPN apps such as v2rayNG.",
@@ -15,5 +15,5 @@
   "authors": ["1orz"],
   "license": "BSD-3-Clause",
   "sourceUrl": "https://github.com/1orz/tailmask",
-  "downloadUrl": "https://github.com/1orz/tailmask/releases/download/v1.106.7-r1/tailmask-v1.106.7-r1-arm64.zip"
+  "downloadUrl": "https://github.com/1orz/tailmask/releases/download/v1.106.8-r1/tailmask-v1.106.8-r1-arm64.zip"
 }
