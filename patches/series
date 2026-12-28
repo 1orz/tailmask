@@ -10,3 +10,4 @@
 0009-netmon-fib-rule-events.patch
 0010-hostinfo-android.patch
 0011-router-android-vpn-ingress.patch
+0012-dnscache-android.patch
