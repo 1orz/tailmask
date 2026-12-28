@@ -1,0 +1,71 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: 1orz <noreply@github.com>
+Subject: [PATCH] net/dnscache: resolve through netd on Android
+
+---
+ net/dnscache/defaultforward_test.go | 20 ++++++++++++++++++++
+ net/dnscache/dnscache.go            | 17 ++++++++++++++++-
+ 2 files changed, 36 insertions(+), 1 deletion(-)
+ create mode 100644 net/dnscache/defaultforward_test.go
+
+diff --git a/net/dnscache/defaultforward_test.go b/net/dnscache/defaultforward_test.go
+new file mode 100644
+index 0000000..5300138
+--- /dev/null
++++ b/net/dnscache/defaultforward_test.go
+@@ -0,0 +1,20 @@
++// Copyright (c) Tailscale Inc & contributors
++// SPDX-License-Identifier: BSD-3-Clause
++
++package dnscache
++
++import (
++	"net"
++	"testing"
++
++	"tailscale.com/version/distro"
++)
++
++func TestDefaultForward(t *testing.T) {
++	if got := defaultForward(distro.Android); got != net.DefaultResolver {
++		t.Error("on Android: got a resolver other than net.DefaultResolver")
++	}
++	if got := defaultForward(distro.Debian); got == net.DefaultResolver {
++		t.Error("elsewhere: got net.DefaultResolver, want a resolver of our own")
++	}
++}
+diff --git a/net/dnscache/dnscache.go b/net/dnscache/dnscache.go
+index 067c377..3f024bc 100644
+--- a/net/dnscache/dnscache.go
++++ b/net/dnscache/dnscache.go
+@@ -31,6 +31,7 @@
+ 	"tailscale.com/util/cloudenv"
+ 	"tailscale.com/util/singleflight"
+ 	"tailscale.com/util/testenv"
++	"tailscale.com/version/distro"
+ )
+ 
+ // HookSetCacheDir optionally points to the dnsresolvecache feature's
+@@ -92,7 +93,21 @@
+ var zaddr netip.Addr
+ 
+ var single = &Resolver{
+-	Forward: &net.Resolver{PreferGo: preferGoResolver()},
++	Forward: defaultForward(distro.Get()),
++}
++
++// defaultForward returns the resolver that the singleton, and the Resolvers
++// that copy its Forward, look names up with.
++func defaultForward(d distro.Distro) *net.Resolver {
++	// A GOOS=linux tailscaled on Android has no /etc/resolv.conf, so a
++	// resolver of our own would ask localhost, where nothing listens. That
++	// fails for every control server and DERP host but Tailscale's own,
++	// which have LookupIPFallback. feature/androiddns points
++	// net.DefaultResolver (and only that one) at netd; share it.
++	if d == distro.Android {
++		return net.DefaultResolver
++	}
++	return &net.Resolver{PreferGo: preferGoResolver()}
+ }
+ 
+ func preferGoResolver() bool {
