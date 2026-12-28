@@ -60,20 +60,34 @@
     "modeUserspaceShort": "Userspace"
   },
   "login": {
-    "title": "Log in to Tailscale",
-    "desc": "This device isn't logged in yet. Log in to join your tailnet.",
+    "title": "Log in",
+    "desc": "This device isn't logged in yet. Log in to join your tailnet, on Tailscale or your own Headscale.",
     "button": "Log in",
     "waiting": "Getting the login link…",
     "drawerTitle": "Finish logging in",
     "drawerDesc": "Open the link in a browser, or scan the QR code with another device.",
     "openBrowser": "Open in browser",
     "copyLink": "Copy link",
-    "success": "Logged in"
+    "success": "Logged in",
+    "resume": "Continue logging in",
+    "serverTitle": "Log in",
+    "serverDesc": "Choose the server your account is on.",
+    "official": "Tailscale",
+    "selfHosted": "Self-hosted (Headscale)",
+    "address": "Server address",
+    "addressDesc": "Your server's full address. Uses https if you leave out the scheme.",
+    "addressInvalid": "Enter a valid address, such as https://headscale.example.com",
+    "getLink": "Get login link",
+    "changeServer": "Change",
+    "replaces": "Getting a link disconnects the current account for now. If you don't finish logging in, it's switched back to.",
+    "failed": "Couldn't get a login link",
+    "noResponse": "The server isn't responding. Check the address, and that this device can reach it."
   },
   "machineAuth": {
     "title": "Waiting for approval",
     "desc": "This device is logged in, but an admin must approve it before it can connect.",
-    "open": "Open admin console"
+    "open": "Open admin console",
+    "selfHostedDesc": "This device is logged in, but an admin of {{server}} must approve it before it can connect."
   },
   "devices": {
     "search": "Search by name or IP",
@@ -180,7 +194,18 @@
       "removed": "Account removed",
       "removeConfirmTitle": "Remove this account?",
       "removeConfirmDesc": "This device forgets the login for {{account}}; you'll need to log in again to switch back.",
-      "add": "Add account"
+      "add": "Add account",
+      "selfHosted": "Self-hosted",
+      "count_one": "{{count}} account",
+      "count_other": "{{count}} accounts",
+      "addOn": "Add an account on {{server}}",
+      "restoring": "Switching back…",
+      "saved": "Saved accounts",
+      "noneTitle": "No account selected",
+      "none": "This device isn't logged in to any account.",
+      "noneSaved": "This device isn't in any network. Switch to a saved account, or log in to a new one.",
+      "nonePending": "The last login wasn't finished, so this device isn't in any network.",
+      "nonePendingSaved": "The last login wasn't finished, so this device isn't in any network. Continue logging in, or switch to a saved account."
     },
     "about": {
       "title": "About",

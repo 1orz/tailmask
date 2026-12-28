@@ -60,6 +60,7 @@ export interface Status {
 }
 
 export interface Prefs {
+  ControlURL: string
   RouteAll: boolean
   ExitNodeID: string
   ExitNodeIP: string
@@ -94,14 +95,20 @@ export interface ModuleConfig {
 
 export type LogKind = "tailscaled" | "service"
 
-// Profile is an entry of `tailscale switch --list --json`: an account this
-// device is logged in to.
-export interface Profile {
-  id: string
-  nickname: string
-  tailnet: string
-  account: string
-  selected: boolean
+// LoginProfile is an account this device is logged in to (tailscaled's
+// ipn.LoginProfile). ID is empty until its login finishes.
+export interface LoginProfile {
+  ID: string
+  Name: string
+  ControlURL: string
+  NetworkProfile: { DomainName: string; DisplayName: string }
+  UserProfile: { LoginName: string }
+}
+
+// Profiles is `tsctl profiles`.
+export interface Profiles {
+  current: LoginProfile
+  profiles: LoginProfile[] | null
 }
 
 // PingResult is one `tailscale ping` round trip; ms is undefined when it

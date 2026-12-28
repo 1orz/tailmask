@@ -4,7 +4,7 @@ import type {
   ModuleConfig,
   PingResult,
   Prefs,
-  Profile,
+  Profiles,
   ServiceStatus,
   Status,
   TunMode,
@@ -40,6 +40,12 @@ async function json<T>(p: Promise<string>): Promise<T> {
   return JSON.parse(await p) as T
 }
 
+// cancelLogin stops a pending login, if any, then switches to profile.
+async function cancelLogin(profile: string): Promise<void> {
+  await tsctl("login", "cancel")
+  await tsctl("switch", profile)
+}
+
 export const api = {
   service: () => json<ServiceStatus>(tsctl("status", "--json")),
   start: () => tsctl("start"),
@@ -50,17 +56,14 @@ export const api = {
   prefs: () => json<Prefs>(cli("debug", "prefs")),
   up: () => cli("up"),
   down: () => cli("down"),
-  login: () => tsctl("login"),
-  // cancelLogin stops a pending login, then returns to the profile in use
-  // before it.
-  cancelLogin: async (profile: string) => {
-    await tsctl("login", "cancel")
-    await cli("switch", profile)
-  },
+  // login starts a login to server, or to Tailscale if it is empty.
+  login: (server: string) => tsctl("login", ...(server ? ["--server", server] : [])),
   logout: () => cli("logout"),
 
-  profiles: () => json<Profile[]>(cli("switch", "--list", "--json")),
-  switchProfile: (id: string) => cli("switch", id),
+  profiles: () => json<Profiles>(tsctl("profiles")),
+  // switchProfile also gives up on a pending login, which would otherwise
+  // linger in the background.
+  switchProfile: cancelLogin,
   removeProfile: (id: string) => cli("switch", "remove", id),
 
   // ping sends one disco ping to ip, like the official clients' ping view.

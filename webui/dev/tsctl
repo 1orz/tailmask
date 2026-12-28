@@ -50,14 +50,19 @@ cli)
 	case "$1" in
 	status | version | ip | whois | ping) exec tailscale "$@" ;;
 	debug) [ "${2:-}" = prefs ] && exec tailscale debug prefs ;;
-	switch) [ "${2:-}" = --list ] && exec tailscale "$@" ;;
 	esac
 	if [ "${TSNEXT_DEV_WRITE:-}" = 1 ]; then
 		exec tailscale "$@"
 	fi
 	skip "tailscale $*"
 	;;
-login) skip "tailscale login" ;;
+login) skip "tailscale login $*" ;;
+switch) skip "tailscale switch $*" ;;
+profiles)
+	printf '{"current":%s,"profiles":%s}\n' \
+		"$(tailscale debug localapi GET /localapi/v0/profiles/current 2>/dev/null)" \
+		"$(tailscale debug localapi GET /localapi/v0/profiles/ 2>/dev/null)"
+	;;
 config)
 	if [ "${1:-}" = set ]; then
 		grep -v "^$2=" "$CONF" >"$CONF.new"

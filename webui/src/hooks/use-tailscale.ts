@@ -1,4 +1,4 @@
-import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useIsMutating, useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
@@ -84,6 +84,25 @@ export function useAction<T = void>(
     },
     onSettled: () => client.invalidateQueries(),
   })
+}
+
+const restoreKey = ["restore-profile"] as const
+
+// useRestoreProfile gives up on a login and returns to the account in use
+// before it. The login may still be starting; after settles once it has.
+// While this runs, useRestoring reports it everywhere.
+export function useRestoreProfile() {
+  return useAction(
+    async ({ profile, after }: { profile: string; after?: Promise<unknown> }) => {
+      await after?.catch(() => undefined)
+      await api.switchProfile(profile)
+    },
+    { mutationKey: restoreKey },
+  )
+}
+
+export function useRestoring(): boolean {
+  return useIsMutating({ mutationKey: restoreKey }) > 0
 }
 
 export type ServiceOp = "start" | "stop" | "restart"
