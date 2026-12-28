@@ -11,9 +11,14 @@
 #                      show the tailscaled log, or the service log
 #   version            module and tailscale versions
 #   cli ARGS...        run the tailscale CLI against this daemon
-#   login [cancel]     start an interactive login in the background (its
-#                      URL appears as AuthURL in `cli status --json`), or
-#                      stop a pending one
+#   login [--server URL]
+#                      start an interactive login in the background, to
+#                      Tailscale or a self-hosted server such as Headscale
+#                      (its URL appears as AuthURL in `cli status --json`)
+#   login cancel       stop a pending login
+#   profiles           saved accounts and the current one, as JSON
+#   switch ID          switch to a saved account, without waiting for it
+#                      to connect
 #   config [--json]    show settings.conf values
 #   config set KEY VAL change a settings.conf value (applies on restart)
 #
@@ -44,6 +49,7 @@ TAILSCALED=$MODDIR/system/bin/tailscaled
 SOCKET=$RUN_DIR/tailscaled.sock
 SUPERVISOR_PID=$RUN_DIR/supervisor.pid
 DAEMON_PID=$RUN_DIR/tailscaled.pid
+LOGIN_PID=$RUN_DIR/login.pid
 DAEMON_LOG=$LOG_DIR/tailscaled.log
 SERVICE_LOG=$LOG_DIR/service.log
 LOG_MAX_BYTES=4194304
@@ -82,6 +88,18 @@ tailscale_version() {
 # ts runs the tailscale CLI against this module's daemon.
 ts() {
 	TS_BE_CLI=1 "$TAILSCALED" --socket="$SOCKET" "$@"
+}
+
+# localapi METHOD PATH calls the daemon's LocalAPI and prints the response,
+# for what the CLI doesn't offer. A failure's response explains it, so that
+# goes to stderr. (printf, because mksh's echo would unescape the JSON.)
+localapi() {
+	if _body=$(ts debug localapi "$1" "/localapi/v0/$2" 2>/dev/null); then
+		[ -z "$_body" ] || printf '%s\n' "$_body"
+	else
+		echo "${_body:-failed to reach tailscaled}" >&2
+		return 1
+	fi
 }
 
 # proc_alive PID reports whether PID exists and is not a zombie.
@@ -328,23 +346,59 @@ cmd_log() {
 # terminal (the WebUI) can return at once and poll for the URL. A login
 # still waiting from an earlier call is replaced.
 cmd_login() {
+	_server=""
+	case "${1:-}" in
+	'' | cancel) ;;
+	--server)
+		_server=${2:-}
+		case "$_server" in
+		http://?* | https://?*) ;;
+		*) echo "login: the server must be an http:// or https:// URL" >&2 && return 2 ;;
+		esac
+		;;
+	*) echo "login: unknown argument: $1" >&2 && return 2 ;;
+	esac
 	supervisor_running || {
 		echo "tailscaled is not running" >&2
 		return 1
 	}
-	for _p in $(find_pids "--socket=$SOCKET login"); do
-		kill "$_p" 2>/dev/null
-	done
+	pid_alive "$LOGIN_PID" "--socket=$SOCKET login" && kill "$(cat "$LOGIN_PID")" 2>/dev/null
+	rm -f "$LOGIN_PID"
 	if [ "${1:-}" = cancel ]; then
 		echo "login cancelled"
 		return 0
 	fi
+	# `tailscale login` switches to a new, empty profile too, but only some
+	# time after this returns. Doing it here means a caller never sees the
+	# previous account, or the previous login's URL, as this login's.
+	localapi PUT profiles/ || return 1
+	set -- login
+	[ -n "$_server" ] && set -- login --login-server="$_server"
 	if command -v setsid >/dev/null 2>&1; then
-		TS_BE_CLI=1 setsid "$TAILSCALED" --socket="$SOCKET" login </dev/null >/dev/null 2>&1 &
+		TS_BE_CLI=1 setsid "$TAILSCALED" --socket="$SOCKET" "$@" </dev/null >/dev/null 2>&1 &
 	else
-		TS_BE_CLI=1 nohup "$TAILSCALED" --socket="$SOCKET" login </dev/null >/dev/null 2>&1 &
+		TS_BE_CLI=1 nohup "$TAILSCALED" --socket="$SOCKET" "$@" </dev/null >/dev/null 2>&1 &
 	fi
+	echo $! >"$LOGIN_PID"
 	echo "login started"
+}
+
+# cmd_profiles is `tailscale switch --list --json` with what that leaves
+# out: the control server each account belongs to. While no account is
+# selected (logged out, or a login not finished), current has an empty ID.
+cmd_profiles() {
+	_current=$(localapi GET profiles/current) || return 1
+	_all=$(localapi GET profiles/) || return 1
+	printf '{"current":%s,"profiles":%s}\n' "$_current" "$_all"
+}
+
+# cmd_switch, unlike `tailscale switch`, returns before the account is
+# connected: that can take forever when its server is unreachable.
+cmd_switch() {
+	case "${1:-}" in
+	'' | *[!0-9A-Za-z]*) echo "switch: needs an account ID; see: tsctl profiles" >&2 && return 2 ;;
+	esac
+	localapi POST "profiles/$1"
 }
 
 # config_valid KEY VALUE reports whether VALUE is acceptable for KEY. Only
@@ -455,7 +509,7 @@ control_lock() {
 }
 
 usage() {
-	sed -n '2,18s/^# \{0,1\}//p' "$0"
+	sed -n '2,28s/^# \{0,1\}//p' "$0"
 }
 
 cmd=${1:-}
@@ -473,6 +527,8 @@ version)
 	;;
 cli) ts "$@" ;;
 login) cmd_login "$@" ;;
+profiles) cmd_profiles ;;
+switch) cmd_switch "$@" ;;
 config) cmd_config "$@" ;;
 boot) cmd_boot ;;
 supervise) cmd_supervise ;;

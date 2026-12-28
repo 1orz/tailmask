@@ -5,12 +5,13 @@ import {
   NetworkIcon,
   TriangleAlertIcon,
 } from "lucide-react"
-import { useEffect, useRef, type ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { toast } from "sonner"
 
+import { AccountList } from "@/components/account-list"
 import { CopyButton } from "@/components/copy-button"
-import { LoginDrawer } from "@/components/login-drawer"
+import { LoginDrawer, type LoginTarget } from "@/components/login-drawer"
 import { Logo } from "@/components/logo"
 import { RequireService } from "@/components/require-service"
 import { StatusDot } from "@/components/status-dot"
@@ -19,8 +20,9 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Switch } from "@/components/ui/switch"
-import { useAction, useService } from "@/hooks/use-tailscale"
+import { useAction, usePrefs, useProfiles, useService } from "@/hooks/use-tailscale"
 import { ADMIN_URL, api } from "@/lib/api"
+import { serverName, serverOf } from "@/lib/servers"
 import { exitNode, fqdn, ipv4, ipv6, peers, shortName } from "@/lib/tailscale"
 import type { Status } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -34,19 +36,24 @@ export function OverviewPage(nav: Nav) {
 function Overview({ status, ...nav }: { status: Status } & Nav) {
   const { t } = useTranslation()
 
-  // Announce the end of a login started from this page.
-  const previous = useRef(status.BackendState)
+  // Announce the end of a login, even one finished with its drawer closed.
+  // NoState comes up on the way in and out of NeedsLogin, so it tells
+  // nothing. Switching to a saved account also leaves NeedsLogin, but isn't
+  // a login.
+  const needsLogin = useRef(false)
   useEffect(() => {
-    if (previous.current === "NeedsLogin" && status.BackendState !== "NeedsLogin") {
-      toast.success(t("login.success"))
+    if (status.BackendState === "NeedsLogin") {
+      needsLogin.current = true
+    } else if (status.BackendState !== "NoState" && needsLogin.current) {
+      needsLogin.current = false
+      toast.success(t("login.success"), { id: "login" })
     }
-    previous.current = status.BackendState
   }, [status.BackendState, t])
 
   switch (status.BackendState) {
     case "NeedsLogin":
     case "NoState":
-      return <LoginCard status={status} />
+      return <LoginCard status={status} onSwitch={() => (needsLogin.current = false)} />
     case "NeedsMachineAuth":
       return <MachineAuthCard />
   }
@@ -64,7 +71,7 @@ function Overview({ status, ...nav }: { status: Status } & Nav) {
 
 // Hero is the logo over a title and description, for the states with a
 // single thing to do.
-function Hero({ title, description, children }: { title: string; description: string; children: ReactNode }) {
+function Hero({ title, description, children }: { title: string; description: string; children?: ReactNode }) {
   return (
     <Card className="relative overflow-hidden">
       <Glow />
@@ -92,23 +99,64 @@ function Glow({ className }: { className?: string }) {
   )
 }
 
-function LoginCard({ status }: { status: Status }) {
+// LoginCard is shown while no account is in use: log in to one or, if there
+// are any, go back to a saved one.
+function LoginCard({ status, onSwitch }: { status: Status; onSwitch: () => void }) {
   const { t } = useTranslation()
+  const profiles = useProfiles()
+  const [login, setLogin] = useState<LoginTarget>()
+  const saved = !!profiles.data?.profiles?.length
+  const unselected = saved && !profiles.data?.current.ID
+  const pending = !!status.AuthURL && !profiles.data?.current.ID
+
   return (
-    <Hero title={t("login.title")} description={t("login.desc")}>
-      <LoginDrawer authURL={status.AuthURL}>
-        <Button className="w-full">
+    <div className="flex flex-col gap-4">
+      <Hero
+        title={unselected ? t("settings.account.noneTitle") : t("login.title")}
+        description={
+          unselected
+            ? t(pending ? "settings.account.nonePendingSaved" : "settings.account.noneSaved")
+            : t("login.desc")
+        }
+      >
+        <Button className="w-full" onClick={() => setLogin({ resume: pending })}>
           <LogInIcon data-icon="inline-start" />
-          {t("login.button")}
+          {pending ? t("login.resume") : t("login.button")}
         </Button>
-      </LoginDrawer>
-    </Hero>
+      </Hero>
+      {profiles.data && saved && (
+        <Card size="sm">
+          <CardHeader>
+            <CardTitle>{t("settings.account.saved")}</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <AccountList
+              profiles={profiles.data}
+              onAdd={(server) => setLogin({ server })}
+              onSwitch={onSwitch}
+            />
+          </CardContent>
+        </Card>
+      )}
+      <LoginDrawer target={login} onClose={() => setLogin(undefined)} />
+    </div>
   )
 }
 
 function MachineAuthCard() {
   const { t } = useTranslation()
   const open = useAction(() => api.openURL(ADMIN_URL))
+  const prefs = usePrefs()
+  const server = serverOf(prefs.data?.ControlURL)
+  if (server) {
+    // A self-hosted server has no admin console at a known address.
+    return (
+      <Hero
+        title={t("machineAuth.title")}
+        description={t("machineAuth.selfHostedDesc", { server: serverName(server) })}
+      />
+    )
+  }
   return (
     <Hero title={t("machineAuth.title")} description={t("machineAuth.desc")}>
       <Button variant="outline" className="w-full" onClick={() => open.mutate()}>

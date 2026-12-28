@@ -36,6 +36,8 @@ Root-level [Tailscale](https://tailscale.com) for rooted Android (Magisk / Kerne
 
    ```sh
    su -c tailscale up
+   # a self-hosted Headscale server:
+   su -c tailscale up --login-server=https://headscale.example.com
    ```
 
 Updates come through the root manager: the module points it at `update.json`.
@@ -52,9 +54,9 @@ If the older `magisk-tailscaled` module is installed, its login state is migrate
 
 Open the module's WebUI in KernelSU or APatch (on Magisk, use an app such as KsuWebUI or MMRL). It is available in English, Chinese and Japanese:
 
-- **Overview**: connection switch, Tailscale IP and MagicDNS name (tap to copy), devices online, exit node, networking mode and health warnings; when logged out, a login link and QR code.
+- **Overview**: connection switch, Tailscale IP and MagicDNS name (tap to copy), devices online, exit node, networking mode and health warnings; when logged out, a login link and QR code, and the saved accounts to switch back to.
 - **Devices**: the devices in the tailnet (with an icon for their OS), this device first. Tap one for its addresses and connection path, a live ping chart, and to use it as the exit node.
-- **Settings**: exit node, running as an exit node / subnet router, subnet routes and MagicDNS switches, hostname, networking mode and port, multiple accounts (switch, add, remove), language and theme.
+- **Settings**: exit node, running as an exit node / subnet router, subnet routes and MagicDNS switches, hostname, networking mode and port, multiple accounts on Tailscale and self-hosted Headscale servers, grouped by server (switch, add, remove), language and theme.
 - **Logs**: tailscaled and service logs, highlighted, with optional line wrapping.
 
 Everything refreshes once a second, and pauses while the page is in the background.
@@ -67,6 +69,8 @@ Everything refreshes once a second, and pauses while the page is in the backgrou
 | `tsctl status` | Service status + `tailscale status` |
 | `tsctl start` / `stop` / `restart` | Control the daemon (`restart` rereads the settings) |
 | `tsctl log [-f] [service]` | Show the tailscaled log or the service log |
+| `tsctl profiles` | Saved accounts and their servers, as JSON |
+| `tsctl switch ID` | Switch to a saved account |
 | `tsctl version` | Module and Tailscale versions |
 
 - **Disabling the module** in the manager stops the daemon right away; enabling it starts it again.
@@ -204,6 +208,8 @@ Tailmask is an independent community project, not affiliated with Tailscale Inc.
 
    ```sh
    su -c tailscale up
+   # 自建的 Headscale 服务器：
+   su -c tailscale up --login-server=https://headscale.example.com
    ```
 
 之后通过管理器检查更新即可，模块会读取 `update.json` 自动更新。
@@ -220,9 +226,9 @@ Tailmask is an independent community project, not affiliated with Tailscale Inc.
 
 在 KernelSU 或 APatch 管理器中打开模块的 WebUI（Magisk 需借助 KsuWebUI、MMRL 等应用），支持中文、英文、日文：
 
-- **概览**：连接开关、Tailscale IP 与 MagicDNS 名称（点击复制）、在线设备数、出口节点、网络模式、健康检查；未登录时显示登录链接和二维码。
+- **概览**：连接开关、Tailscale IP 与 MagicDNS 名称（点击复制）、在线设备数、出口节点、网络模式、健康检查；未登录时显示登录链接和二维码，也可切换到已保存的账号。
 - **设备**：tailnet 中的设备（按系统显示图标），本机置顶；点开可查看地址和连接方式，实时 ping 延迟曲线，一键用作出口节点。
-- **设置**：出口节点、作为出口节点 / 子网路由、子网路由与 MagicDNS 开关、主机名、网络模式与端口、多账号（切换、添加、移除）、语言与主题。
+- **设置**：出口节点、作为出口节点 / 子网路由、子网路由与 MagicDNS 开关、主机名、网络模式与端口、多账号（支持 Tailscale 官方和自建 Headscale，按服务器分组；切换、添加、移除）、语言与主题。
 - **日志**：tailscaled 与服务日志，高亮显示，可切换是否换行。
 
 所有数据每秒刷新一次，页面在后台时暂停。
@@ -235,6 +241,8 @@ Tailmask is an independent community project, not affiliated with Tailscale Inc.
 | `tsctl status` | 服务状态 + `tailscale status` |
 | `tsctl start` / `stop` / `restart` | 控制 daemon（`restart` 会重新读取配置） |
 | `tsctl log [-f] [service]` | 查看 tailscaled 日志或服务日志 |
+| `tsctl profiles` | 已保存的账号及其服务器（JSON） |
+| `tsctl switch ID` | 切换到已保存的账号 |
 | `tsctl version` | 模块与 tailscale 版本 |
 
 - 在管理器中**禁用模块**会立即停止 daemon，重新启用后自动启动。

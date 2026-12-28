@@ -60,20 +60,34 @@
     "modeUserspaceShort": "ユーザー空間"
   },
   "login": {
-    "title": "Tailscale にログイン",
-    "desc": "このデバイスはまだログインしていません。ログインすると tailnet に参加できます。",
+    "title": "ログイン",
+    "desc": "このデバイスはまだログインしていません。ログインすると、Tailscale または自前の Headscale の tailnet に参加できます。",
     "button": "ログイン",
     "waiting": "ログイン用リンクを取得しています…",
     "drawerTitle": "ログインを完了",
     "drawerDesc": "リンクをブラウザで開くか、別のデバイスで QR コードを読み取ってください。",
     "openBrowser": "ブラウザで開く",
     "copyLink": "リンクをコピー",
-    "success": "ログインしました"
+    "success": "ログインしました",
+    "resume": "ログインを続ける",
+    "serverTitle": "ログイン",
+    "serverDesc": "アカウントのあるサーバーを選んでください。",
+    "official": "Tailscale 公式",
+    "selfHosted": "自前の Headscale",
+    "address": "サーバーのアドレス",
+    "addressDesc": "自前サーバーの完全なアドレス。スキームを省略すると https になります。",
+    "addressInvalid": "有効なアドレスを入力してください（例: https://headscale.example.com）",
+    "getLink": "ログイン用リンクを取得",
+    "changeServer": "変更",
+    "replaces": "リンクを取得すると、現在のアカウントは一時的に切断されます。ログインを中止すると自動的に元に戻ります。",
+    "failed": "ログイン用リンクを取得できませんでした",
+    "noResponse": "サーバーが応答しません。アドレスと、このデバイスから接続できるかを確認してください。"
   },
   "machineAuth": {
     "title": "管理者の承認待ち",
     "desc": "ログインは完了しています。管理コンソールで承認されると接続できます。",
-    "open": "管理コンソールを開く"
+    "open": "管理コンソールを開く",
+    "selfHostedDesc": "ログインは完了しています。{{server}} の管理者が承認すると接続できます。"
   },
   "devices": {
     "search": "名前または IP で検索",
@@ -180,7 +194,17 @@
       "removed": "アカウントを削除しました",
       "removeConfirmTitle": "このアカウントを削除しますか？",
       "removeConfirmDesc": "{{account}} のログイン情報をこのデバイスから削除します。切り替えるには再度ログインが必要です。",
-      "add": "アカウントを追加"
+      "add": "アカウントを追加",
+      "selfHosted": "自前",
+      "count": "{{count}} 件",
+      "addOn": "{{server}} にアカウントを追加",
+      "restoring": "元のアカウントに戻しています…",
+      "saved": "保存済みのアカウント",
+      "noneTitle": "アカウントが選択されていません",
+      "none": "このデバイスはどのアカウントにもログインしていません。",
+      "noneSaved": "このデバイスは現在どのネットワークにも参加していません。保存済みのアカウントに切り替えるか、新しくログインしてください。",
+      "nonePending": "前回のログインが完了していないため、どのネットワークにも参加していません。",
+      "nonePendingSaved": "前回のログインが完了していないため、どのネットワークにも参加していません。ログインを続けるか、保存済みのアカウントに切り替えてください。"
     },
     "about": {
       "title": "このアプリについて",

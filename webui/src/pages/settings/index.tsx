@@ -1,5 +1,6 @@
 import { Frozen } from "@/components/require-service"
 import { usePrefs, useService, useServiceOp, useStatus } from "@/hooks/use-tailscale"
+import { cn } from "@/lib/utils"
 import { AboutCard } from "@/pages/settings/about"
 import { AccountCard } from "@/pages/settings/account"
 import { AdvertiseCard } from "@/pages/settings/advertise"
@@ -35,11 +36,15 @@ export function SettingsPage() {
       <ServiceCard running={running} />
       <AppearanceCard />
       {/* Kept while running, not just logged in: adding an account passes
-          through NeedsLogin, and its login drawer lives here. */}
+          through NeedsLogin, and its login drawer lives here. Logged out, it
+          is what matters most, so it goes first; moving it with CSS keeps
+          that drawer open. */}
       {running && (
-        <Frozen frozen={op !== undefined}>
-          <AccountCard />
-        </Frozen>
+        <div className={cn(!loggedIn && "order-first")}>
+          <Frozen frozen={op !== undefined}>
+            <AccountCard />
+          </Frozen>
+        </div>
       )}
       <AboutCard />
     </div>
