@@ -1,8 +1,12 @@
-## v1.106.8-r1
+## v1.106.8-r2
 
-Built from Tailscale v1.106.8.
+Module update on Tailscale v1.106.8.
 
 Upstream notes: https://tailscale.com/changelog#client
+
+### Changes
+- Resolve self-hosted servers' names through netd (5d91c9c)
+- Log in to Headscale servers, and never freeze the WebUI (45bc84b)
 
 ### Patches on top of upstream
 - 0000-paths-android-module-socket.patch
@@ -17,3 +21,4 @@ Upstream notes: https://tailscale.com/changelog#client
 - 0009-netmon-fib-rule-events.patch
 - 0010-hostinfo-android.patch
 - 0011-router-android-vpn-ingress.patch
+- 0012-dnscache-android.patch
